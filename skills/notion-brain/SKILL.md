@@ -41,14 +41,17 @@ Needs the Notion connector. Ask the user where the hub should live (or create it
    - `Result`: one of `Done`, `Partial`, `Blocked`, `Exploration`, `Q&A`.
    - `Outcome`: 1–2 plain sentences.
    - `Topic`: `[topicPageId]`.
+   - Page `icon`: the Result emoji (✅ Done · 🟡 Partial · ⛔ Blocked · 🔭 Exploration · 💬 Q&A).
+   - Page `content`: the **Session page body** below.
 
    Batch up to ~20 rows per create call.
 5. **Update the topic page.** Fetch it, then make small `update_content` edits rather than replacing it:
    - Add a dated line at the top of **🧭 Timeline**.
    - Refresh **📍 Current state** and **⏭️ Next steps** (checkboxes).
    - Add a row to **📊 Time spent** if it's a new phase.
-   - Add to **🧠 Decisions & why** when a real decision was made.
+   - Add a callout to **🧠 Decisions & why** when a real decision was made.
    - Update the `Summary` / `Next step` / `Status` properties if they changed.
+   - If the page still has the old layout (Current state and Next steps as plain stacked sections), convert it to the layout below while you're there.
 6. **Mark.** Write `[{id,status:"synced",topic,url}]` to a temp file, then run `node $B mark --json <file>`. Use the row's `www.notion.so/<id>` url. Fork-group members are included automatically. To skip a session, use `node $B mark <id> --status skipped --reason "..."`.
 7. **Hub.** Set the `Last synced:` date on the hub page to today. If you're running from the hook, end the reply with one short line such as "Synced 3 sessions to Notion (Website redesign, Tax prep)".
 
@@ -56,15 +59,76 @@ If something fails part-way, run `node $B release --by <this-session-id>`. That 
 
 ## Topic page layout
 
-Every page follows this layout: a TL;DR callout, then these sections in order:
+The page's stats (Status, Area, Freshness, Time bar, Session count, Last worked) are pinned under the title by the database layout, and its sessions show in a tab next to the content. Don't repeat those numbers in the body. Every topic page body follows this layout, in Notion-flavored Markdown:
 
-1. 📍 Current state
-2. ⏭️ Next steps
-3. 🔁 How it ran (a small mermaid `flowchart LR`)
-4. 📊 Time spent (a table with █ bars)
-5. 🧭 Timeline (newest first, date mentions)
-6. 🧠 Decisions & why
-7. 📁 Where things live
+````
+<callout icon="🎯" color="blue_bg">
+<b>TL;DR</b> — one or two sentences: what this is and where it stands.
+</callout>
+
+<columns>
+<column ratio="58">
+## 📍 Current state
+
+- <b>Thing:</b> fact, with the exact file / URL / branch.
+</column>
+<column ratio="42">
+## ⏭️ Next steps
+
+<callout icon="👉" color="yellow_bg">
+- [ ] The single most useful next action
+- [ ] …
+</callout>
+</column>
+</columns>
+
+## 🔁 How it ran
+(a small mermaid `flowchart LR` of the phases, 4–7 nodes)
+
+## 📊 Time spent
+| Phase | Dates | Hours |  |
+| --- | --- | --- | --- |
+| Phase name | 12 Nov | 2.0 | ████ |   (one █ per 0.5 h, max 10)
+
+## 🧭 Timeline
+- <date start="YYYY-MM-DD" /> — what happened (newest first)
+
+## 🧠 Decisions & why
+<callout icon="⚖️" color="purple_bg">
+<b>The decision.</b> Why, in one line.
+</callout>
+
+## 📁 Where things live
+- `path` or link, one per line
+````
+
+New topics also get a page `icon` (an emoji for the subject) and the Area's `cover`:
+
+| Area | Cover |
+| --- | --- |
+| first area | `https://www.notion.so/images/page-cover/gradients_8.png` |
+| …each Area gets its own `gradients_2` … `gradients_11` | |
+
+Reuse the cover already used by other topics in the same Area (fetch one to check).
+
+## Session page body
+
+Short and scannable; the Outcome property already sits under the title.
+
+````
+<callout icon="🗣️" color="gray_bg">
+<b>Asked:</b> the user's request in one line.
+</callout>
+
+### ✅ Done
+- what was built, changed or answered (3–6 bullets, facts only)
+
+### 📁 Files & links
+- `path/to/file` · [link](url)   (omit the section if none)
+
+### ⏭️ Left open
+- anything unfinished or not verified   (omit if nothing)
+````
 
 Keep it visual and short. Write it for the user to read later, not as a transcript dump.
 
