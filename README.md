@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/banner.svg" width="100%" alt="Notion Brain: a diary of everything you do with Claude"></p>
+
 # notion-brain
 
 A [Claude Code](https://claude.com/claude-code) skill that keeps a **second brain in Notion** up to date with everything you do in Claude Code.
@@ -105,3 +107,7 @@ Transcripts can contain anything you've pasted into Claude. `brain.mjs` redacts 
 ## License
 
 [MIT](LICENSE)
+
+---
+
+Made by [Anveshh](https://github.com/anvesh-pixel). See my other little helpers there.
